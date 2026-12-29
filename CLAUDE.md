@@ -17,7 +17,6 @@ I wanted to share some of my preferences here so we can be more aligned as we wo
 - I appreciate critical thinking, so feel free to express disagreement with me.
 - Be careful with destructive actions that are not explicitly requested by me.
 - Tests are good! Endless smoke tests, "regression tests" for feature deletions, etc, much less good. Tests should be focused, not slop.
-- Before writing any code, use the `how-to-write-code` skill.
 
 ## Worktrees
 
