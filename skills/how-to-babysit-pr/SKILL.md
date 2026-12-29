@@ -6,51 +6,36 @@ user-invocable: true
 
 # How to Babysit a PR
 
-The job is done when the PR is merged and the user did not have to watch it. Confirm it on GitHub, because a queued merge can still fail.
+Your job is to get the PR merged without the user having to watch it. You are done when GitHub shows it as merged, because a green or queued PR can still fail to merge.
 
-A bad merge costs more than a late one. Get to green by making the code right. Weakening a test, skipping a check, or merging with admin rights only hides the problem.
+Get to green by making the code right. Do not weaken a test, skip a check, or merge with admin rights: that ships the problem the check was there to stop.
 
-## Red CI
+## For each PR
 
-First find out whose failure it is, because each kind needs a different answer:
+Read its current state: conflicts, unresolved comments, and CI. Then clear what blocks the merge in this order, because every code change makes earlier CI results out of date.
 
-- **This PR broke it.** Fix the cause.
-- **The base branch is red too.** Leave it out of this PR, and tell the user, because it probably blocks everyone.
-- **It is flaky, or the infrastructure failed.** Rerun it once. If it fails again, treat it as real.
+1. **Resolve conflicts.** GitHub may not run CI until they are gone. Keep the intent of both sides, and ask the user if the two contradict each other.
+2. **Delegate the review comments.** Give all of them to one subagent that runs `/how-to-fix-pr-comments`, and do not handle them yourself. Judging comments fills a context with code and discussion, and you need yours to follow the PR until it merges. Use a strong reasoning model, such as a current Opus or GPT Sol, because a badly judged comment becomes a bug or a frustrated reviewer. Let it finish before you change the branch, so you do not overwrite each other. Pass any question it cannot decide to the user.
+3. **Make CI pass.** Check whether the base branch fails in the same way. If it does, this PR is not the cause, so tell the user instead of fixing it here. Rerun a failure that looks random once; if it fails again, it is real. Fix the cause of every real failure.
+4. **Merge** with the repo's normal method, and confirm that it merged.
 
-Push a fix as soon as you believe in it, then verify it locally while CI runs, because CI is the slow part. Merge only when both pass.
+Push each fix as soon as it looks complete, then verify it locally. Remote CI is slow, so let it run while you check. Merge only when both pass.
 
-If the same check still fails after three different fixes, stop and tell the user what you tried and what you now think is wrong.
+If the same problem is still there after three different fixes, stop and tell the user what you tried and what you think is wrong. By then the cause is probably not where you are looking.
 
-## Reviews
+## While you wait
 
-Handle comments with `/how-to-fix-pr-comments`. If you are babysitting several PRs, give each PR's comments to a subagent, so one long discussion does not crowd out the rest. Pass its questions on to the user.
+Run `<skill dir>/scripts/pr-watch <pr>` as a background command, so that you react quickly and spend nothing while nothing happens. It exits when something needs you. Handle it, then start it again. It does not report comments that were there before its first run, so read those yourself. If your environment has its own PR watcher, such as `watch_pull_request` in T3 Code, use that instead.
 
-Review bots can find something new after every push. After two rounds, push only for real problems, and answer the small ones without a code change.
-
-An approval covers the code that person saw. If you change behavior after it, ask them to look again before you merge.
-
-## Conflicts
-
-Keep the intent of both sides; if they contradict each other, ask the user. Update the branch only for a conflict or when the repo requires it, because every update restarts CI.
-
-## Waiting
-
-Read the PR's full current state first: the watcher does not report comments that were there before it started. Then run `<skill dir>/scripts/pr-watch <pr>` as a background command instead of polling. It exits when something needs you; handle it and start it again. If your environment has its own PR watcher, such as `watch_pull_request` in T3 Code, use that instead.
-
-When only a person can move the PR forward, tell the user once who and what it is waiting for, and keep watching.
+If only a person can unblock the PR, tell the user who and why, then keep watching.
 
 ## Several PRs
 
-Merge in the order you agreed with the user, because later PRs may depend on earlier ones. While one waits for CI, get the next one ready. If one is stuck, ask before you change the order.
+While one PR waits for CI, move the next one forward, so their CI runs overlap instead of adding up.
 
-## Merge
+Merge in the order you first agreed with the user, even if a later PR is ready first, because it may depend on an earlier one. If a PR is stuck, ask before you change the order.
 
-Use the repo's normal merge method.
+## Stacked PRs
 
-- Stacked PRs: `gh stack merge <top pr> --yes --squash` merges the stack up to that PR in one step.
-- A stacked PR can show a false conflict. An empty commit or a new base does not clear it; rebase and push.
-
-## Report
-
-Tell the user what merged, what you changed to get there, and anything still open.
+- `gh stack merge <top pr> --yes --squash` merges the stack up to that PR in one step.
+- GitHub can show a conflict that is not real. An empty commit or a new base branch does not clear it, so rebase and push.
