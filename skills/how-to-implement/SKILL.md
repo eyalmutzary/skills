@@ -1,201 +1,49 @@
 ---
 name: how-to-implement
-description: Use when implementing any code change, from a small fix to a PR-sized chunk of a plan, as a reviewed and verified pull request.
+description: Use when implementing any code change, from a small fix to a PR-sized part of a plan, through to a reviewed and verified pull request.
 user-invocable: true
 ---
 
-# How to implement
+# How to Implement
 
-Input: the change to make. Usually a plan reference and the tickets that fit one PR; sometimes a direct request.
-Output: a pushed PR. If the branch already has a PR, the new commits are pushed to it.
+The result is a PR the user can merge without redoing your work. It solves the real goal, it is proven to work, and it is honest about what is still open.
 
-Before you start, know for each ticket its **intent**, its **invariants** (what must stay true), and **done when**. Find them in the plan, spec, and tickets. If you still do not understand the change, ask.
+Build the whole PR yourself, because every handoff loses context. Delegate only parts that are truly independent.
 
-The caller can set:
+## A great implementation
 
-- **Blocker policy**: `ask` (default) or `skip`.
-- **Project facts**: a file with them. Default: derive them yourself.
-- **Branch**: where to work. Default: a new worktree per `CLAUDE.md`.
-- **Ship command**: default `gh pr create`; a stack passes `gh stack submit`.
-- **QA inputs**: validation scope and e2e inputs (test account, user, flags).
+- **Serves the goal, not only the text.** Before you write, know the intent, the invariants (what must stay true), and what done means. The plan was written before anyone touched the code, so parts of it can be wrong. When the code disagrees, follow the plan's why and record what you changed.
+- **Fixes the cause.** Reproduce a bug before you fix it. A fix for a bug you have not seen is a guess.
+- **Fits the codebase.** Reuse what exists and follow the patterns nearby, so the PR reads like the code around it.
+- **Stays in scope.** Every extra line must be reviewed now and maintained later. When you find other work worth doing, list it in the PR and leave it alone.
+- **Has a few tests that matter.** Test behavior that someone would notice if it broke. See each test fail first, because a test that never failed proves nothing. The plan's checks define done, so if one looks wrong, say so instead of changing it to pass.
 
-## Contract
+While you build, run only the checks for what you changed; run the full suite once, after the last fix. Suites are slow, and a repeated pass tells you nothing new.
 
-Re-read this section after every compaction and before every ticket.
+## Fresh eyes
 
-1. **You orchestrate; sub-agents write code.** Every production and test change comes from
-   an implementer agent, including review fixes, lint fixes, and one-line changes. Your own
-   edits are limited to `/tmp` files, conflict resolution, and merging shared files
-   (locales, barrel `index.ts`, generated types) collected from parallel implementers.
-2. **Every ticket passes four gates in order:** implement → verify → review → QA.
-   Commit after gate 4.
-3. **Only implementers run checks.** Typecheck, tests, and lint are slow. Implementers run
-   them; you and the reviewer read their checks log.
-4. **If a required agent or tool is unavailable, it is a hard blocker.** The work stays
-   undone rather than done by you.
+You cannot see your own assumptions, so have one fresh agent review the finished PR, from a different model family if you can reach one (`delegate_task` in T3 Code, or the `codex` or `claude` CLI elsewhere). Give it the goal, the plan, and the full diff, but not your reasoning, so it judges the code and not your story. Ask for bugs, broken invariants, missing or unrequested behavior, and needless complexity, each with a file and line. Skip style nits, because fixing them only starts another round.
 
-## Hard blockers and decisions
+Findings are claims, so check each one, then fix it or note why not. Have the same agent recheck a fix that changes behavior. If a serious finding is still open after two rounds, treat it as a blocker, because the problem is probably the design, not the last fix.
 
-A **hard blocker** is one of: a destructive or irreversible choice, missing credentials or
-access, an unavailable agent or tool, or a spec contradiction that changes user-visible
-behavior. With `ask`, ask with `AskUserQuestion`. With `skip`, skip the ticket, record
-the blocker, and continue with the next ticket that does not depend on it. List skipped
-tickets in the PR description and the report.
+## Verify
 
-Everything else is a **decision**: pick the safest reasonable option, record it, continue.
-List the decisions in the PR description.
+Tests can all pass while the feature is broken, so see the change work for real. Look for a `verify` skill in the repo: it explains how to run the project and check a change. If there is none, use the changed part the way a user would, and tell the user the skill is missing. Do this after the review fixes, so you check the code that ships, and keep the output or screenshots as proof for the PR.
 
-## Project facts
+Skip the review and verify steps only when the change cannot alter behavior, such as docs, or when the user says so.
 
-If you have a worker id, add it to every `/tmp` file name and to the `qa-base` worktree name.
+## Decisions and blockers
 
-Derive these once into `/tmp/<project>-facts.md`, unless the caller gave them, and read
-them from the file afterwards:
+Most open questions are **decisions**: choose the safest reasonable option, record it, and continue, because a stopped run helps nobody.
 
-```
-node:         <output of `node -p process.execPath`>
-test cmd:     <exact `scripts.test` from package.json, flags included>
-typecheck:    <e.g. npx tsc --noEmit -p tsconfig.json>
-lint:         <raw-output command>
-dev server:   <type (Vite/webpack), port (from your port slot if you have one; set it in your worktree's dev-server config and never commit it), URL that proves it compiled>
-service stop: <kill the PID you recorded when you started it>
-branch base:  <what to branch from>
-```
-
-Use `node -p process.execPath`; nvm is a shell function, so `which node` misleads.
-
-## Ticket loop
-
-Run the tickets in dependency order. Finish one before you start the next.
-
-### Gate 1: Implement
-
-Create `/tmp/<project>-<ticket>-review.md`, the shared review thread, and include its path
-in every implementer and reviewer prompt. All reviewer↔implementer communication goes
-through this file, so the code stays free of review remarks:
-
-```
-## R1 (reviewer)
-1. <file:line> <finding>
-## R1 (implementer)
-1. fixed in <commit/diff area> | declined: <one-line reason>
-```
-
-Spawn one Sonnet sub-agent implementer with:
-
-- The single ticket and its **invariants**, not only its text.
-- Exact typecheck, scoped-test, and lint commands from the facts file.
-- The `how-to-write-code` and `/implement` skills.
-- Its owned files. For parallel agents, name each and give each exclusive files; shared
-  files (locales, barrels, generated types) are collected and merged by you.
-- "You alone run typecheck, tests, and lint. They are slow: scope them to your change and
-  run them once per finished change set. Append each command, its exit code, and the
-  output tail to `/tmp/<project>-<ticket>-checks.log`."
-- "Mutation-test at least one new test: `cp file file.bak`, break the tested line, confirm
-  red, restore from `.bak`. Log it in the checks log."
-- "Report as structured facts: files changed, tests added, open questions."
-- "Answer review findings in the review thread file; the code carries only the fix."
-
-### Gate 2: Verify
-
-Check every claim against the tree and the checks log:
-
-```bash
-grep -rn "<the symbol it claims it added>" <path>
-git diff --stat
-cat /tmp/<project>-<ticket>-checks.log   # zero exit codes, one red mutation run
-```
-
-### Gate 3: Review
-
-Spawn an Opus reviewer with `/mattpocock-skills:code-review` on the ticket's **uncommitted**
-diff. It reviews by reading the code and the checks log, appends numbered findings to the
-review thread, and returns.
-
-Per round: implementer reads the thread and fixes or appends a concise response → you
-re-run gate 2 → reviewer rereads the thread, rechecks the changed area, appends a verdict.
-Serialize writes; pass turns by telling the agent the thread changed, without relaying its
-contents. Run at least one round, at most two. Record minor findings left open as
-decisions; a major finding left open is a hard blocker.
-
-### Gate 4: QA
-
-Only the user can waive QA. When QA ends, add one line to the review thread:
-`QA: <report path>`, or `QA waived by user: <their words>`. Master workers cannot ship
-without it.
-
-Spawn a Sonnet QA agent with `/how-to-QA`, the mode, the ticket's intent and invariants, and
-the QA inputs. For later tickets in the same PR, `SendMessage` the same QA agent, so its
-mirror and dev server stay up.
-
-On `FAIL`, or a gap worth fixing, append the QA findings to the review thread:
-
-- Small, local fix: implementer → gate 2 → QA rechecks the failed checks.
-- Larger fix: implementer → gates 2 and 3 → QA.
-
-Cap at 2 QA rounds; past that, record the open findings in the PR description.
-
-Commit and start the next ticket.
+A **blocker** is something you cannot undo or cannot do alone: a destructive action, missing access, or a contradiction in the spec that changes what users see. Ask the user. If the caller said to skip blockers, skip that ticket and everything that depends on it, and record why.
 
 ## Ship
 
-After the last ticket: `git fetch` first, since bots may push to the branch. Stage
-named files and check the staged list for scratch files, `.bak` files, temporary hacks,
-and secrets. One bullet per ticket in the PR description, plus the decisions and the QA
-verdict.
+Open the PR, or push to the branch's existing one. Leave out debug code, scratch files, and secrets. The description is for a reader with no context: the goal, what changed per ticket, the decisions and why, how it was verified, and what is open or skipped.
 
-An implementer runs the **full test suite once, here**. Then push with the ship command.
-Before fixing red CI, confirm the check is green on the base branch.
+If you added a feature flag, also create it in the feature-flag system, or nobody can turn it on.
 
-Report: the PR link, decisions, skipped tickets, open review findings, and the QA verdict with its report path.
+If CI is red, check the same job on the base branch first, so you do not chase a failure that is not yours.
 
-## Gotchas
-
-- If the PR adds a new feature flag, also create the flag in your feature-flag system.
-
-### UI
-
-- If Figma does not show how the new part sits next to existing UI (overlap, gap, alignment), that is a decision. Tell the caller. Never write your guess into implementer or QA prompts as the spec.
-- Give QA the Figma link and the intent, not your own numbers as pass criteria.
-- With a Figma design: before the build, use `/how-to-match-figma` to write the spec, and give its path to the implementer. After each build round, use `/how-to-match-figma` again and give the implementer the gap list.
-
-## Agent heartbeat
-
-The prompt cache TTL is **5 minutes**.
-
-- While a sub-agent works, call `ScheduleWakeup` every 240s (stay below 270s). Each heartbeat runs only `ListAgents` and `git diff --stat`.
-- Keep heartbeat prompts short and point to the review thread or the caller's run file.
-- For a known PID, block in one turn instead of polling:
-  `while kill -0 $PID 2>/dev/null; do sleep 5; done; tail -40 /tmp/out.log`.
-- After two heartbeats without file changes, `SendMessage` for status. After two more
-  without a reply, send one blocking "stop, or confirm you own this" message, await the
-  answer, then take over and record it.
-
-## Lessons from past runs
-
-### Sub-agents
-
-- Redirect long-running output to a file, then tail the file; piping through `tail` may
-  buffer and look hung.
-- Message a live agent with `SendMessage`; `Agent` with an existing name spawns a second one.
-- Kill by tracked PID; a global kill in a shared tree kills other agents' runs.
-- Ask an agent before editing files it still owns.
-- Read single documents yourself; delegate work, not reading.
-
-### Investigation
-
-- After two failed guesses, read config, README, or actual output.
-- Log at runtime to learn what a call throws; types describe the happy path.
-- List a directory before running `sed` or `grep` on an unread path.
-- State a hypothesis and run the cheapest falsifying probe before naming a root cause.
-- Prove a failure is new before blaming the change: `git show <base>:<file> | grep <thing>`.
-- Suspect the harness before the product.
-- Rerun a failing suite alone with `--runInBand` to distinguish a flake.
-
-### Shell and tree safety
-
-- Use absolute paths; the cwd may reset between calls.
-- Quote globs (`--include='*.ts'`) or use `Grep`; scope searches to a directory.
-- Restore mutation tests from the `.bak` copy; it preserves unrelated edits in the file.
-- Scratch docs live in `/tmp` from birth.
-- Log temporary hacks when introduced and diff the list before staging.
+The caller can set the branch, the ship command (default `gh pr create`), the blocker policy (`ask` by default, or `skip`), and what verify needs, such as a test account and flags.

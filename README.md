@@ -41,7 +41,7 @@ Plugin skills start with `eyal-skills:` to avoid conflicts with other plugins. F
 /eyal-skills:how-to-use-eyal-skills
 ```
 
-Use that skill whenever you are unsure what to do next. Tell it where you are, such as: “I have a spec but no tickets.”
+Use that skill whenever you are unsure what to do next. Tell it where you are, such as: “I have a plan but no tickets.”
 
 > This plugin is installed directly from GitHub. It is not yet listed in Anthropic's public plugin directory.
 
@@ -49,15 +49,15 @@ Use that skill whenever you are unsure what to do next. Tell it where you are, s
 
 | Phase | Your attention | Main skills |
 | --- | --- | --- |
-| **Plan** | Full | Context gathering (`/grill-with-docs`, explorers, `/wayfinder`), design → `/to-spec`, `/how-to-explain-plan`, `/to-tickets` + work breakdown |
-| **Implement** | AFK | `/how-to-implement-stack` (`/how-to-implement` per PR: implement + review loop, `/how-to-write-code`, `/how-to-debug-e2e`, open PRs) |
+| **Plan** | Full | `/how-to-idea` for a vague request, `/how-to-plan` (plan, second opinion, tickets), `/how-to-explain-plan` to understand it before you approve |
+| **Implement** | AFK | `/how-to-implement-stack` (`/how-to-implement` per PR: build, one fresh review, the repo's `verify` skill, open the PR) |
 | **Review & merge** | Half | Review stack, `/how-to-babysit-pr`, `/how-to-fix-pr-comments`, then plan the next batch |
 
 Many sessions at once: run `/how-to-orchestrate` in its own session. It starts workers, answers their routine questions, and brings you only what needs you.
 
-Planning steps are a **menu**, not a checklist. Use more of them for large or complex work. See `/eyal-skills:how-to-use-eyal-skills` for guidance.
+The length of a plan follows its risk: a small change needs little or no plan. See `/eyal-skills:how-to-use-eyal-skills` for guidance.
 
-Matt's plugin supplies `/grill-with-docs`, `/grilling`, and `/wayfinder`. The setup skill installs it when needed. This repo keeps its own copies of Matt's `/to-spec` and `/to-tickets`, so agents can call them.
+`/how-to-plan` uses `/grilling` from Matt's plugin to settle open product decisions. The setup skill installs the plugin when needed.
 
 ## Skills in this repo
 
@@ -68,21 +68,20 @@ Matt's plugin supplies `/grill-with-docs`, `/grilling`, and `/wayfinder`. The se
 | `how-to-explain` | Explain a concept, bug, or system at your altitude |
 | `how-to-triage-new-task` | Decide: implement now, plan first, shape the idea first, or ask |
 | `how-to-idea` | Turn a vague request into a clear, whole product spec before planning |
-| `how-to-plan` | Run the whole Plan phase: estimate, gather context, spec, plan, tickets, docs PR |
+| `how-to-plan` | Turn a request into an approved plan and tickets: facts, compared approaches, second opinion, docs PR |
 | `how-to-explain-plan` | Walk an implementation plan step by step before coding |
 | `how-to-review-plan` | Review an implementation plan before you build it |
 | `how-to-write-code` | Coding conventions (shape, naming, frontend notes) |
 | `how-to-write-prompt` | Guidelines for reused prompts: skills, system prompts, `CLAUDE.md` |
 | `how-to-implement` | One change to one reviewed, verified PR |
 | `how-to-implement-stack` | Autonomous batch: reviewed, verified PR stack from a work breakdown |
-| `implement` | Build a scoped spec or ticket test-first, then review it |
 | `how-to-debug-e2e` | Prove changes locally (Playwright, a mirrored backend) |
 | `how-to-QA` | Prove a PR really does what it should, with a QA report |
 | `how-to-match-figma` | Turn a Figma design into an exact spec, then list UI gaps after each build |
-| `how-to-babysit-pr` | Drive PRs through CI and merge |
+| `how-to-babysit-pr` | Get PRs merged without you watching: conflicts, comments, CI, merge |
 | `how-to-orchestrate` | Master session that runs many worker sessions and escalates only what needs you |
 | `how-to-inspect` | Watch how the master and workers use the skills, and report gaps |
-| `how-to-fix-pr-comments` | Triage review comments as claims, not orders |
+| `how-to-fix-pr-comments` | Judge each review comment as a claim, not an order; fix or decline, then reply |
 | `how-to-help-me-review-pr` | Prep for a human PR review |
 | `explain-diff-html` | Rich HTML walkthrough of a diff or PR |
 

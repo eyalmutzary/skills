@@ -1,173 +1,44 @@
 ---
 name: how-to-fix-pr-comments
-description: Use when asked for reviewing PR comments
-user_invocable: true
+description: Use when a pull request has review comments to handle, from people or bots.
+user-invocable: true
 ---
 
 # How to Fix PR Comments
 
-Treat PR feedback as a collaborative review, not as instructions that are
-automatically correct. Validate every comment against the PR's intent, current
-code, project rules, and production behavior.
+A review comment is a claim about the code, not an order. The reviewer may be right, wrong, or missing context. The goal is a better PR and a reviewer who can see that every comment was taken seriously.
 
-## Workflow
+Work on every comment that the PR author has not answered: inline threads, review summaries, and general comments. An answered or resolved thread is settled, unless its reviewer came back with a new concern.
 
-### 1. Gather the current context
+## Judge each comment
 
-Identify the PR, then fetch:
+- **Look for the concern behind the suggestion.** A reviewer can be right about the problem and wrong about the fix. Solve the problem.
+- **Check it before you act.** Compare it with the code, the PR's goal, and how the code really behaves. A wrong change made to please a reviewer is still a bug.
+- **Decline with a reason** when the comment is wrong, out of scope, or makes the design worse. A clear no is more useful than a change nobody needed.
+- **Fix the pattern, not only the line.** If the same problem appears elsewhere in this PR, fix it there too, or it comes back in the next round.
 
-- PR metadata, description, base branch, and current head
-- The complete PR diff and relevant surrounding code
-- Review comments, review bodies, conversation comments, replies, and thread
-status
-- Project instructions relevant to the changed files
+## Decide alone, except for direction
 
-Work only on new comments that the PR author has not replied to. Do not treat a
-resolved thread or a comment already answered by the author as new merely
-because another reviewer participated in it.
+Decide by yourself, because most comments do not need the user's time. Bring the user only a change to the product, a public contract, or the main design of the PR, because those are theirs to own. Do everything else first. Then ask about all of them together, each with the concern, the options, and your recommendation. If another agent called you, give it these questions to pass on.
 
-### 2. Assess every unanswered comment
+## Fix
 
-For each comment, record:
+Make the changes with `/how-to-implement` on the PR's branch, and push them together. One push means one CI run and one update for the reviewers.
 
-- A concise summary of the request or concern
-- An approximate effort score from 1 to 10
-- Whether the comment is technically valid
-- The proposed disposition: change, decline, clarify, or already addressed
-- Whether the user must be involved
+## Reply
 
-Use this effort scale:
+Reply only after the push, so that every reply is already true. Your replies appear under the user's name, so keep them polite, short, and specific.
 
-- **0:** question, no change is needed
-- **1–2:** refactoring, cleanup, naming, readability, or aesthetics
-- **3–5:** small increments or missing supporting behavior, such as metrics,
-focused tests, or other work that belongs in the PR
-- **6–8:** meaningful changes to behavior introduced by the PR, including an
-incorrect implementation or semantics
-- **9–10:** design-level concerns that challenge the overall solution and may
-require major PR changes
+Give each comment its own reply, so nothing looks ignored: what changed and how it behaves now, why you declined, the answer to the question, or where the code already handles it. "Done" makes the reviewer search for the change themselves.
 
-The score estimates effort and scope; it does not decide whether the reviewer
-is right.
+Then resolve the thread. Leave it open only if someone still has to answer: the user, or the reviewer.
 
-### 3. Research and decide
+## Ask for another look
 
-Investigate each comment before acting. Trace the relevant behavior, inspect
-tests and contracts, and compare the suggestion with the PR's goal.
+Reviewers do not know you are finished until you tell them. When no comment is waiting for the user, re-request review on GitHub once from each person whose feedback you handled. Skip bots, and people who already reviewed the latest changes or have a request pending.
 
-Challenge feedback when it is incorrect, unnecessary, out of scope, or would
-make the design worse. In that case, prepare a concise technical explanation
-instead of changing the code.
+If GitHub cannot do it, reply in the existing Slack thread for this PR and mention the reviewer. If you cannot find that thread, or are not sure who the reviewer is on Slack, tell the user instead of guessing.
 
-Make the decision independently for cleanup, refactors, aesthetics, tests,
-metrics, and small low-risk increments. Involve the user when the decision:
+## Report
 
-- materially changes user-visible or production behavior
-- changes an API, data contract, persistence semantics, rollout, or
-compatibility expectation
-- chooses between meaningful product or architectural tradeoffs
-- substantially changes the PR's intended design
-- is uncertain enough that product or domain intent is required
-
-Scores 9–10 always require the user. Scores 6–8 usually require the user unless
-the change clearly restores already-agreed behavior and has no meaningful
-tradeoff.
-
-### 4. Complete independent work first
-
-Implement all changes that do not require the user with `/how-to-implement`, on
-the PR's branch.
-
-Keep changes scoped to the comments. Add focused verification proportional to
-the risk, and do not add tests merely to preserve behavior that was removed.
-
-Do not reply on GitHub yet. First finish and verify the independent changes.
-
-Then tell the user only about independent changes that affect behavior. For
-each one, briefly explain:
-
-- the review concern
-- what changed
-- the resulting behavior and why the decision was safe to make independently
-
-Do not burden the user with routine cleanup details.
-
-### 5. Resolve user decisions one at a time
-
-Present one user-dependent comment at a time. Include:
-
-- the reviewer's comment and relevant code context
-- what behavior or design decision is actually at stake
-- viable options and their tradeoffs
-- a clear recommendation with reasoning
-
-Let the user ask questions. Do not move to the next comment until the user says
-`continue`.
-
-If more than one comment needs the user, create a temporary decision document
-before discussing the first one. Keep it concise and update it after every
-decision:
-
-```markdown
-# PR Comment Decisions
-
-## Comment <link or ID>
-- Concern:
-- Decision:
-- Reason:
-- Required action:
-```
-
-Store the document in a temporary location outside the repository. Do not
-implement user-dependent changes or post replies until all such comments have
-decisions.
-
-### 6. Implement the agreed decisions
-
-After the user has reviewed all user-dependent comments:
-
-1. Implement every agreed change with `/how-to-implement`, on the PR's branch.
-   Commit and push every change.
-2. Re-read each unanswered comment and confirm its disposition matches the
-  code and the recorded decisions.
-
-If implementation reveals a new material tradeoff, stop and return that
-specific decision to the user rather than guessing.
-
-### 7. Reply to every comment and resolve it
-
-After the push, reply to each previously unanswered GitHub comment with a
-clear, concise outcome:
-
-- **Changed:** state what changed and the resulting behavior.
-- **Declined:** explain the concrete technical reason.
-- **Clarified:** answer the question directly.
-- **Already addressed:** point to the relevant code or existing behavior.
-
-Do not write vague replies such as “done” or “fixed.”
-
-Preserve one reply per comment so no feedback is silently dropped. Use the
-correct GitHub thread or conversation reply mechanism for each comment type.
-
-Resolve every review thread after you reply to it.
-
-### 8. Finish
-
-Delete the temporary decision document, if one was created.
-
-Summarize:
-
-- changes made
-- comments declined or clarified
-- verification performed
-- any remaining risks or follow-ups
-
-## Guardrails
-
-- Validate every review comment before accepting it.
-- Reply to every comment, including comments that are declined, and resolve its thread.
-- Present user decisions individually in focused approval requests.
-- Wait for the user to say `continue` before moving past a user-dependent
-comment.
-- Post GitHub replies after the code and decisions they describe are complete.
-
+Tell the user what changed in behavior, what you declined and why, how it was verified, who was asked to look again, and what is still open. Leave out routine cleanup.

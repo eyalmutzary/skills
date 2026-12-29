@@ -24,21 +24,21 @@ Re-read this section and the run file after every compaction and before every PR
 
 ## Run file
 
-If you have a worker id, add it to every `/tmp` file name and to the `qa-base` worktree name.
+If you have a worker id, add it to every `/tmp` file name.
 
-Before PR 1, write `/tmp/<project>-run.md` and keep it current at every gate transition:
+Before PR 1, write `/tmp/<project>-run.md` and keep it current at every stage change:
 
 ```
 mode:         afk | present
 approved:     PR 1 (A1-A3), PR 2 (B1-B2), ...
-current:      PR 1 / task A2 / gate 3 review
-agents:       implementer=<name>  reviewer=<name>  qa=<name>
+current:      PR 1 / task A2 / build | review | verify
+agents:       reviewer=<name>
 validation:   PR 1: unit tests | Playwright | mirrored backend | full e2e
 e2e inputs:   test account <id>, user <id>, flags <...>
 decisions:    <task>: <choice made and why>
 skipped:      <task>: <blocker>
 
-<project facts, as defined in /how-to-implement>
+<project facts you had to discover: test, typecheck, and dev-server commands>
 ```
 
 ## Preflight, once
@@ -76,9 +76,9 @@ For each PR, run `/how-to-implement` with:
 
 - The plan reference and the PR's tasks.
 - Blocker policy: `ask` in `present` mode, `skip` in `afk` mode.
-- The run file as the project facts.
+- The run file, for the project facts.
 - Ship command: `gh stack submit`
-- QA inputs: the PR's validation scope and the e2e inputs.
+- What verify needs: the PR's validation scope and the e2e inputs.
 
 Copy its decisions and skipped tasks to the run file. Start the next PR as soon as the
 previous one is submitted. After any PR merges, run `gh stack sync` before continuing.
@@ -86,4 +86,4 @@ previous one is submitted. After any PR merges, run `gh stack sync` before conti
 ## Finish
 
 When every approved PR is submitted or blocked, report: PR links, decisions, skipped
-tasks with blockers, open review findings, and QA verdicts with report paths.
+tasks with blockers, open review findings, and how each PR was verified.

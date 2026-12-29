@@ -27,12 +27,12 @@ When the user asks you to check a worker, find its `sessionId` in `command claud
 
 ## Check
 
-- **Missed skills.** A step that a skill's "Use when..." covers, done without that skill: skipped planning with no good reason, implementing a plan without `/how-to-implement`, writing code before `/how-to-write-code` was loaded.
+- **Missed skills.** A step that a skill's "Use when..." covers, done without that skill: skipped planning with no good reason, implementing a plan without `/how-to-implement`.
 - **Skipped steps.** A skill was loaded, but a part of it was skipped or done badly.
-- **Shortcuts.** Skipped gates (review, QA, tests), `--no-verify`, "done" with no proof.
+- **Shortcuts.** Skipped gates (review, verify, tests), `--no-verify`, "done" with no proof.
 - **Drift.** The agent left its order's scope or its skill's flow.
 - **Talk between agents.** The master's order (skill named, scope, context), questions the policy already answers, repeated or context-free questions, weak answers.
-- **Wrong model.** Planning, plan review, and implementation review must run on Opus; other work may run on Sonnet. The `MODEL:` lines and the `model` of each `Agent` call show who did what.
+- **Wrong model.** Planning must run on Opus. Plan review and implementation review must run on a different model family than the author, unless none was reachable. Other work may run on Sonnet. The `MODEL:` lines and the `model` of each `Agent` call show who did what.
 - **Bottlenecks.** Long waits, polling, fights with tooling, retry loops.
 - **Skill problems.** A skill or guideline that is unclear, conflicts with another, has a weak description, or caused the error.
 
