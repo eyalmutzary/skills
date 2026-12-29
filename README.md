@@ -68,7 +68,7 @@ Matt's plugin supplies `/grill-with-docs`, `/grilling`, and `/wayfinder`. The se
 | `how-to-explain` | Explain a concept, bug, or system at your altitude |
 | `how-to-triage-new-task` | Decide: implement now, plan first, shape the idea first, or ask |
 | `how-to-idea` | Turn a vague request into a clear, whole product spec before planning |
-| `how-to-plan` | Run the whole Plan phase: estimate, gather context, spec, plan, tickets, docs PR |
+| `how-to-plan` | Turn a request into an approved plan and tickets: facts, compared approaches, second opinion, docs PR |
 | `how-to-explain-plan` | Walk an implementation plan step by step before coding |
 | `how-to-review-plan` | Review an implementation plan before you build it |
 | `how-to-write-code` | Coding conventions (shape, naming, frontend notes) |
