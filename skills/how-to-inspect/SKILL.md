@@ -32,7 +32,7 @@ When the user asks you to check a worker, find its `sessionId` in `command claud
 - **Shortcuts.** Skipped gates (review, QA, tests), `--no-verify`, "done" with no proof.
 - **Drift.** The agent left its order's scope or its skill's flow.
 - **Talk between agents.** The master's order (skill named, scope, context), questions the policy already answers, repeated or context-free questions, weak answers.
-- **Wrong model.** Planning and implementation review must run on Opus. Plan review must run on a different model family than the planner, unless none was reachable. Other work may run on Sonnet. The `MODEL:` lines and the `model` of each `Agent` call show who did what.
+- **Wrong model.** Planning must run on Opus. Plan review and implementation review must run on a different model family than the author, unless none was reachable. Other work may run on Sonnet. The `MODEL:` lines and the `model` of each `Agent` call show who did what.
 - **Bottlenecks.** Long waits, polling, fights with tooling, retry loops.
 - **Skill problems.** A skill or guideline that is unclear, conflicts with another, has a weak description, or caused the error.
 

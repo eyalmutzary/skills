@@ -75,7 +75,6 @@ Matt's plugin supplies `/grill-with-docs`, `/grilling`, and `/wayfinder`. The se
 | `how-to-write-prompt` | Guidelines for reused prompts: skills, system prompts, `CLAUDE.md` |
 | `how-to-implement` | One change to one reviewed, verified PR |
 | `how-to-implement-stack` | Autonomous batch: reviewed, verified PR stack from a work breakdown |
-| `implement` | Build a scoped spec or ticket test-first, then review it |
 | `how-to-debug-e2e` | Prove changes locally (Playwright, a mirrored backend) |
 | `how-to-QA` | Prove a PR really does what it should, with a QA report |
 | `how-to-match-figma` | Turn a Figma design into an exact spec, then list UI gaps after each build |

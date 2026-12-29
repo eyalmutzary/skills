@@ -7,7 +7,7 @@ CMD=$(jq -r '.tool_input.command // ""' <<<"$INPUT")
 CWD=$(jq -r '.cwd // ""' <<<"$INPUT")
 SHIP_PATTERN='(^|[;&|(`[:space:]])gh[[:space:]]+(pr[[:space:]]+(create|ready)|stack[[:space:]]+submit)([[:space:]]|$)'
 DOCS_PATH_PATTERN='(^|/)docs/'
-HOW_TO_FIX='Finish /how-to-implement gates 3 and 4, then add `QA: <report path>` to the review thread. Only the user can waive QA: ask master as Q<n>, then add `QA waived by user: <their words>`.'
+HOW_TO_FIX='Finish the review and QA steps of /how-to-implement: the review file needs the findings under `## R1 (reviewer)` and a line `QA: <report path>`. Only the user can waive QA: ask master as Q<n>, then add `QA waived by user: <their words>`.'
 
 deny() {
   jq -n --arg reason "Blocked: $1 $HOW_TO_FIX" \

@@ -18,6 +18,10 @@ Mode now: {{MODE}}. The latest mode message from master wins over the mode in th
 - You own your branch, from the first commit to the merge. Run git as plain commands from inside your worktree, one per Bash call.
 - Before mirror work, check your cluster login (for example `tsh status`). If you are logged out, ask master; login is a human-only step.
 
+## Ship
+
+A hook blocks opening a PR until its review file proves the review and QA happened. When you start a PR, create `/tmp/<project>-{{NAME}}-<pr>-review.md`, because the hook only checks PRs that have one. Put the reviewer's findings under `## R1 (reviewer)`, and add a line `QA: <report path>` after QA.
+
 ## Report
 
 Send master one line at: finish, a block, and each skill milestone. Put details in a file path, not in the message. A sub-agent's message arrives under your address, so you answer for it.
