@@ -22,7 +22,7 @@ Confirm you are the only session named `master`. Copy the kit into `~/.claude/ma
 
 ## Orders
 
-Map each order to a skill (`/how-to-triage-new-task`, `/how-to-idea`, `/how-to-plan`, `/how-to-implement-stack`, `/how-to-babysit-pr`, or any installed skill) and spawn one worker per order, in the target repo. Name every skill the worker must run. Pass on "skip QA" only with the user's own words. Cap: 8 workers. Give each a short unique name, a label of 2-4 plain words that says what it works on, and the order's scope (e.g. "until merged"); record both in the state. Fill its prompt and settings from the templates `worker-prompt.md` and `worker-settings.json`. Subscribe to each worker with `notify_when_idle`. The worker spawns its own sub-agents.
+Map each order to a skill (`/how-to-triage-new-task`, `/how-to-idea`, `/how-to-plan`, `/how-to-implement-stack`, `/how-to-babysit-pr`, or any installed skill) and spawn one worker per order, in the target repo. Name every skill the worker must run. Pass on "skip verify" only with the user's own words. Cap: 8 workers. Give each a short unique name, a label of 2-4 plain words that says what it works on, and the order's scope (e.g. "until merged"); record both in the state. Fill its prompt and settings from the templates `worker-prompt.md` and `worker-settings.json`. Subscribe to each worker with `notify_when_idle`. The worker spawns its own sub-agents.
 
 ## Escalations
 
@@ -39,7 +39,7 @@ The order's scope is the user's OK. Inside it, you and the worker act alone, mer
 
 Answer everything else from memory and context, the way the user would.
 
-Decide alone, without asking: replace a worker that tooling blocks with a new worker on the same task, and send a worker back to close a QA gap it can close.
+Decide alone, without asking: replace a worker that tooling blocks with a new worker on the same task, and send a worker back to close a verify gap it can close.
 
 Force-push to a worker's own branch is routine (GitHub protects `main`); it is not a destructive action.
 
