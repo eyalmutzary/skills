@@ -4,8 +4,9 @@
 Usage: pr-watch <pr-number-or-url> [--repo owner/name] [--interval 60]
 
 Run it in the background while you own an open PR. It exits on the first
-change: a red check, a new review or comment, a merge-bot update, all green,
-waiting on a human (once per commit), or merged/closed. Then run it again.
+change: a red check, a merge conflict, a new review or comment, a merge-bot
+update, all green, waiting on a human (once per commit), or merged/closed.
+Then run it again.
 It remembers what it already reported in /tmp, so a restart misses nothing.
 """
 import argparse, hashlib, json, subprocess, sys, time
@@ -58,7 +59,7 @@ def parse_args():
 def fetch_pr(args):
     repo_flag = ["--repo", args.repo] if args.repo else []
     view = gh_json(["pr", "view", args.pr, *repo_flag,
-                    "--json", "number,url,state,headRefOid,reviewDecision,reviews,comments"])
+                    "--json", "number,url,state,headRefOid,mergeable,reviewDecision,reviews,comments"])
     checks = gh_json(["pr", "checks", args.pr, *repo_flag, "--json", "name,bucket,link"])
     owner_repo = view["url"].split("github.com/")[1].split("/pull/")[0]
     inline_lines = gh_text(["api", f"repos/{owner_repo}/pulls/{view['number']}/comments", "--paginate",
@@ -88,6 +89,7 @@ def find_events(pr, seen):
     """Return the new events and record them in `seen`."""
     events = []
     events += closed_event(pr)
+    events += conflict_event(pr, seen)
     events += check_events(pr, seen)
     events += review_events(pr, seen)
     events += decision_event(pr, seen)
@@ -96,6 +98,17 @@ def find_events(pr, seen):
 
 def closed_event(pr):
     return [f"{pr['state']}: the PR is no longer open."] if pr["state"] != "OPEN" else []
+
+
+def conflict_event(pr, seen):
+    # GitHub may not run CI on a conflicted PR, so no other event would come.
+    # UNKNOWN means GitHub is still computing it; keep the last known state.
+    if pr["state"] != "OPEN" or pr["mergeable"] == "UNKNOWN":
+        return []
+    was_conflicted = seen["conflicted"]
+    seen["conflicted"] = pr["mergeable"] == "CONFLICTING"
+    is_new = seen["conflicted"] and not was_conflicted
+    return ["CONFLICT: the PR cannot merge into its base branch."] if is_new else []
 
 
 def check_events(pr, seen):
@@ -177,7 +190,7 @@ def state_file_path(pr_url):
 
 
 def load_state(path):
-    empty = {"failures": [], "items": [], "green": "", "waiting": "", "decision": "", "initialized": False}
+    empty = {"failures": [], "items": [], "green": "", "waiting": "", "decision": "", "conflicted": False, "initialized": False}
     try:
         with open(path) as f:
             return {**empty, **json.load(f)}
