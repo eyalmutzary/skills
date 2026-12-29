@@ -21,7 +21,7 @@ A mistake in a plan costs a sentence to fix. The same mistake in merged code cos
 
 Unless the plan is small and easy to undo, ask one agent from a different model family: GPT Astra if you are Claude, Claude Opus if you are GPT. Models from one family tend to share blind spots. Use `delegate_task` in T3 Code, or the `codex` or `claude` CLI elsewhere. If you cannot reach one, use a fresh agent of your own family and tell the user.
 
-Have it sketch its own approach from the goal and the facts before it reads the plan, because seeing your answer first would anchor it. Then it reviews the plan with `/how-to-review-plan`. Check each finding before you accept it. One round is enough; more rounds mostly add nits.
+Have it sketch its own approach from the goal and the facts before it reads the plan, because seeing your answer first would anchor it. Then it reviews the plan for wrong assumptions, a simpler approach, and missed cases. Check each finding before you accept it. One round is enough; more rounds mostly add nits.
 
 ## Approval
 
@@ -32,6 +32,6 @@ Tell the user briefly: the goal, the approach and why it won, the decisions that
 A PR with `docs/<slug>/`, under the most related service. If `/how-to-idea` ran, continue on its branch and folder; its `product-spec.md` already settles the product decisions.
 
 - `plan.md`: the whole plan in one file, so there is one source of truth.
-- `tickets/`: written after approval, one file each, numbered in dependency order. Each ticket can ship and be verified alone, so a bad one can be reverted alone. `/how-to-implement-stack` needs its intent, invariants (what must stay true), done-when, dependencies, and size (S / M / L).
+- `tickets/`: written after approval, one file each, numbered in dependency order. Each ticket can ship and be verified alone, so a bad one can be reverted alone. Give each its intent, invariants (what must stay true), done-when, dependencies, and size (S / M / L).
 
-If the user also asked you to build it, continue with `/how-to-implement-stack`.
+If the user also asked you to build it, continue with `/how-to-implement`, one PR at a time in ticket order.
