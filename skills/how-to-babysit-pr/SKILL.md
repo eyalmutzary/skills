@@ -10,6 +10,8 @@ Your job is to get the PR merged without the user having to watch it. You are do
 
 Get to green by making the code right. Do not weaken a test, skip a check, or merge with admin rights: that ships the problem the check was there to stop.
 
+The rest of this skill suggests how to do it. Adapt the steps when the PR needs something else, but respect the reasons behind them.
+
 ## For each PR
 
 Read its current state: conflicts, unresolved comments, and CI. Then clear what blocks the merge in this order, because every code change makes earlier CI results out of date.
